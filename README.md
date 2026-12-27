@@ -2,6 +2,10 @@
 
 Python 程序设计 Project 3 作业：一个任何人（无需登录）都能阅读的个人博客，登录用户可以写文章，只有作者本人可以修改自己的文章。
 
+> **实验报告**：仓库根目录的 `report.pdf`（7 页：封面 + 正文 5 页 + 批阅页）
+> 与 `report/main.tex`（Overleaf / XeLaTeX 源文件、`report/figs/` 插图）；
+> 提交说明见 `project3-submit/提交说明.md`。
+
 ## 模板风格（参考 Awwwards 获奖 Portfolio 网站）
 
 视觉层按 [awwwards.com/websites/portfolio](https://www.awwwards.com/websites/portfolio/) 的获奖作品重做过，全部纯 CSS 实现，不依赖外网字体/图片：
