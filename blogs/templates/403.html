@@ -1,0 +1,12 @@
+{% extends "blogs/base.html" %}
+{% block title %}403 无权编辑 · 校园漫步{% endblock %}
+{% block content %}
+  <section class="card narrow center">
+    <div class="code403">403</div>
+    <h1>你没有权限编辑这篇文章</h1>
+    <p class="hint">{% if post %}只有文章的作者 {{ post.owner.username }} 才能修改它。{% else %}你没有权限执行这个操作。{% endif %}</p>
+    <p style="margin-top:22px">
+      {% if post %}<a class="btn btn-ghost" href="{% url 'blogs:detail' pk=post.pk %}">返回文章页</a>{% else %}<a class="btn btn-ghost" href="{% url 'blogs:home' %}">返回首页</a>{% endif %}
+    </p>
+  </section>
+{% endblock %}
