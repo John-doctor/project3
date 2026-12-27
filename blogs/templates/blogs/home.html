@@ -1,0 +1,36 @@
+{% extends "blogs/base.html" %}
+{% block title %}首页 · 校园漫步{% endblock %}
+{% block content %}
+  <section class="card hero" data-page-node-id="EByZVa8Kg9VhX1ylgDmfND">
+    <div class="eyebrow" data-page-node-id="96zMF4Wk1HySU6KIJoYknr">Issue No.03 · 校园漫步</div>
+    <h1 data-page-node-id="cc8qO5EQxAVRAPBmpuHt0l">司徒瑞龙的<br data-page-node-id="QUXKD4sj8gz70aK6xJmZsj"><em data-page-node-id="pWDzSjaJdHrt5HkIYYTBY8">散步笔记</em></h1>
+    <p data-page-node-id="XKfktjLZQkJZOpPq8BcGX3">我叫司徒瑞龙，喜欢写校园里的散步路线、城市里的角落，以及用 Python 做的小实验。这里所有文章都不需要登录就能阅读。</p>
+    <div class="hero-meta" data-page-node-id="NpypZZdlgny3KJ7hG4Lu9w">
+      <span data-page-node-id="2xu4eAjilDhYuU5tsRUPII"><b data-page-node-id="je8xJZGS4lqMst7p0CekYZ">{{ posts|length }}</b> 篇文章</span>
+      <span data-page-node-id="nZFXt1AP5GDHWjELibdAvG">公开可读 · 无需登录</span>
+      <span data-page-node-id="BtvBTnQggwU9EhU96NRbxJ">Django 5.2 · 2026</span>
+    </div>
+  </section>
+
+  <section class="card note" data-page-node-id="sBVEaplty7OMoIyGylQKrI">
+    <div class="section-head" data-page-node-id="XclaGNfWSSyDfjICJHIT7B">
+      <h2 data-page-node-id="IUUEWBR6x2rACAr3CaPfcK">全部文章 · All Posts</h2>
+      <span class="count" data-page-node-id="0m3mQmObCnK50NK6LhEAYM">按发布时间从新到旧</span>
+    </div>
+    <ol class="post-list" data-page-node-id="OmJPQNUgPATED2rJ3FyUro">
+      {% for post in posts %}
+        <li data-page-node-id="io3CDcF6UrxxPXoolk0VeP">
+          <span class="no" data-page-node-id="bS5OX9e9Ie6PoNOLh0nhH8">{{ forloop.counter|stringformat:"02d" }}</span>
+          <a class="post-title" href="{% url 'blogs:detail' pk=post.pk %}" data-page-node-id="AWoUHfixJPOHGTJf6ZD4EP">{{ post.title }}</a>
+          <div class="meta" data-page-node-id="kWUeLuNSf8Rsa5OIHRhULv">
+            <span data-page-node-id="BXgGGszqFqaCkoGpH9TEvw">{{ post.date_added|date:"Y 年 n 月 j 日 H:i" }}</span>
+            <span class="dot" data-page-node-id="hEb0CclzKFGxEEuLS7uulZ">·</span>
+            <span data-page-node-id="xOzrLioFDt5W2yRVINvyxx">作者 {{ post.owner.username }}</span>
+          </div>
+        </li>
+      {% empty %}
+        <li class="hint" style="padding-left:0" data-page-node-id="3biFIfGwoEI8Jh7nF0Ifc1">还没有文章。</li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endblock %}
