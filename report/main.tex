@@ -4,7 +4,7 @@
 %  编译：XeLaTeX（fontspec + xeCJK）
 % ============================================================
 
-\documentclass[a4paper,12pt]{article}
+\documentclass[a4paper,11pt]{article}
 
 % ---------------------------- 中文与字体
 \usepackage{fontspec}
@@ -13,7 +13,7 @@
 
 % ---------------------------- 页面与宏包
 \usepackage{geometry}
-\geometry{left=1in, right=1in, top=1in, bottom=1in}
+\geometry{left=0.95in, right=0.95in, top=0.9in, bottom=0.9in}
 
 \usepackage{graphicx}
 \usepackage{float}
@@ -24,7 +24,7 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{caption}
-\captionsetup{font=footnotesize, labelfont=bf, skip=3pt}
+\captionsetup{font=scriptsize, labelfont=bf, skip=2pt}
 \usepackage{titlesec}
 \titlespacing*{\section}{0pt}{8pt}{4pt}
 \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
@@ -188,42 +188,38 @@ The Manor 的墨金搭配、Matteo Munno 的编号分页），全部纯 CSS、�
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.98\textwidth]{01_home.jpg}
-    \caption{公开首页（游客、未登录）：作者介绍「司徒瑞龙的散步笔记」+ 按日期
-    排列的文章目录（每篇有编号、标题、日期、作者）。}
-    \label{fig:home}
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{01_home.jpg}
+        \caption{公开首页（游客未登录）：作者介绍 + 按日期排列的文章目录。}
+        \label{fig:home}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{04_author_edit_saved.jpg}
+        \caption{作者 Mina 登录后看到「编辑这篇文章」按钮，保存后仍是同一篇。}
+        \label{fig:author}
+    \end{minipage}
+
+    \vspace{2pt}
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{05_kai_edit_403.jpg}
+        \caption{账号 Kai 访问 Mina 文章的编辑地址：被拒绝，显示 403。}
+        \label{fig:403}
+    \end{minipage}\hfill
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{03_guest_edit_redirect.jpg}
+        \caption{游客访问 \texttt{/posts/6/edit/} 跳到登录页（带 next 参数）。}
+        \label{fig:redirect}
+    \end{minipage}
+    \caption*{四张截图均为 \texttt{runserver} 后 Playwright 真实点击得到（Mina/pass1234、Kai/pass1234）。}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.74\textwidth]{04_author_edit_saved.jpg}
-    \caption{作者 Mina 登录后看到自己的文章页：底部出现「编辑这篇文章」按钮；
-    下方为保存修改后的标题。}
-    \label{fig:author}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.74\textwidth]{05_kai_edit_403.jpg}
-    \caption{另一个账号 Kai 访问同样文章的编辑地址：被拒绝，显示 403
-    「你没有权限编辑这篇文章——只有文章的作者 Mina 才能修改它」。}
-    \label{fig:403}
-\end{figure}
-
-\noindent\textbf{另附一条流程证据。} 游客直接访问编辑地址不会被放行，而是
-被 \texttt{@login\_required} 跳到登录页（\texttt{?next=/posts/6/edit/}）：
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.70\textwidth]{03_guest_edit_redirect.jpg}
-    \caption{游客访问 \texttt{/posts/6/edit/} 后跳到 \texttt{/accounts/login/}，
-    URL 里带着 \texttt{next} 参数，登录后可回到原页面。}
-    \label{fig:redirect}
-\end{figure}
-
-\noindent\textbf{四场景对照（与作业第 4 页表格一致）：}
-
-\begin{center}
+\begin{table}[H]
+\centering
+\caption{四场景对照（与作业第 4 页表格一致）}
 \begin{tabular}{lll}
 \toprule
 身份 & 操作 & 实际结果 \\
@@ -234,7 +230,7 @@ Mina 登录 & 发布新文章 / 改自己文章标题 & 保存成功，仍是同
 Kai 登录 & 访问 Mina 文章的编辑地址 & 403，内容不变 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \section{Discussion}
 
