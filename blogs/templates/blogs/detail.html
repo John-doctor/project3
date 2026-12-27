@@ -1,0 +1,22 @@
+{% extends "blogs/base.html" %}
+{% block title %}{{ post.title }} · 校园漫步{% endblock %}
+{% block content %}
+  <article class="card">
+    <div class="article-head">
+      <div class="article-kicker">Journal Entry</div>
+      <h1>{{ post.title }}</h1>
+      <div class="meta">
+        <span>{{ post.date_added|date:"Y 年 n 月 j 日 H:i" }}</span>
+        <span class="dot">·</span>
+        <span>作者 {{ post.owner.username }}</span>
+      </div>
+    </div>
+    <div class="post-body">{{ post.text }}</div>
+    {% if user.is_authenticated and user == post.owner %}
+      <div class="actions">
+        <a class="btn" href="{% url 'blogs:edit_post' pk=post.pk %}">编辑这篇文章</a>
+      </div>
+    {% endif %}
+  </article>
+  <a class="back-link" href="{% url 'blogs:home' %}">← 返回首页</a>
+{% endblock %}
