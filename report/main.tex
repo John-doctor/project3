@@ -1,0 +1,314 @@
+% ============================================================
+%  Project 3 · 个人博客（Django）
+%  深圳大学实验报告模板（SZU Experiment Report Template）
+%  编译：XeLaTeX（fontspec + xeCJK）
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ---------------------------- 中文与字体
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}
+
+% ---------------------------- 页面与宏包
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\captionsetup{font=footnotesize, labelfont=bf, skip=3pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+
+\definecolor{kw}{HTML}{0B5394}
+\definecolor{cm}{HTML}{6A737D}
+\definecolor{st}{HTML}{A31515}
+\definecolor{bgcol}{HTML}{F7F8FA}
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\tiny,
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cm}\itshape,
+  stringstyle=\color{st},
+  backgroundcolor=\color{bgcol},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=4pt,
+  frame=leftline, framesep=4pt, rulecolor=\color{kw},
+  breaklines=true, showstringspaces=false,
+  xleftmargin=10pt, aboveskip=5pt, belowskip=4pt, lineskip=-1pt,
+}
+\lstset{style=py}
+\setlength{\parskip}{0.15em}
+
+% ============================================================
+\begin{document}
+
+% ---------------------------------------------------------- 封面
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 \ 告}}\\[1.5cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[10.6cm][c]{\normalsize Project 3 · 个人博客（Django）}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[10.6cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[10.6cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[10.6cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{司徒瑞龙}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025044006}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[10.6cm][c]{2026 年 12 月 27 日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[10.6cm][c]{2026 年 12 月 27 日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+\newpage
+
+% ---------------------------------------------------------- 正文
+\section{Objectives}
+
+Project 3 用 Django 写一个个人博客「校园漫步」：任何人（不登录）都能在首页
+看到作者介绍和按日期排列的全部文章；登录用户可以在网页上写新文章；只有
+文章作者本人能编辑自己的文章，其他人尝试编辑会被拒绝（403）。本报告覆盖
+这一功能的请求流程、我的实现，以及在浏览器里实际运行得到的三组证据。
+
+\section{Overview: page flow}
+
+\noindent\textbf{一条请求的完整路径。} 以打开一篇文章 \texttt{/posts/6/} 为例：
+\begin{enumerate}
+\item 浏览器发出 \texttt{GET /posts/6/}；
+\item \texttt{Blog/urls.py} 把 \texttt{posts/6/} 交给 \texttt{blogs.urls}，
+  \texttt{blogs/urls.py} 匹配 \texttt{posts/<int:pk>/}，调用视图 \texttt{detail(request, pk=6)}；
+\item 视图 \texttt{detail} 用 \texttt{get\_object\_or\_404(BlogPost, pk=6)} 去
+  SQLite 里取第 6 行；
+\item 把取到的 \texttt{post} 对象渲染到 \texttt{blogs/detail.html}，
+  模板里的 \texttt{\{\{ post.title \}\}} 变成真实标题；
+\item 返回 HTML 给浏览器。
+\end{enumerate}
+整个项目只有四个业务视图，共用两张路由表：
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+路由 & 视图 & 谁能用 \\
+\midrule
+\texttt{/} & \texttt{home} & 任何人（游客） \\
+\texttt{/posts/<int:pk>/} & \texttt{detail} & 任何人（游客） \\
+\texttt{/posts/new/} & \texttt{new\_post} & 登录用户 \\
+\texttt{/posts/<int:pk>/edit/} & \texttt{edit\_post} & 仅文章作者 \\
+\texttt{/accounts/login/} & Django 自带 & 未登录时被跳到这里 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{权限放在视图里。} 新建与编辑加 \texttt{@login\_required}，
+游客访问会 302 跳到 \texttt{/accounts/login/?next=...}；编辑视图入口处先把
+登录用户和文章作者比较，不相等直接返回 403 页面：
+\begin{lstlisting}
+@login_required
+def edit_post(request, pk):
+    post = get_object_or_404(BlogPost, pk=pk)
+    if post.owner != request.user:            # 不是作者 -> 403
+        return render(request, '403.html', {'post': post}, status=403)
+    if request.method == 'POST':
+        form = PostForm(request.POST, instance=post)   # instance=post 改同一条
+        if form.is_valid():
+            form.save()
+            return redirect('blogs:detail', pk=post.pk)
+    ...
+\end{lstlisting}
+新建时 \texttt{form.save(commit=False)} 后补上 \texttt{post.owner = request.user}
+再 \texttt{save()}，所以作者永远由登录会话决定、不能被表单篡改。
+
+\section{Implementations}
+
+\noindent\textbf{模型与数据库。} 应用 \texttt{blogs} 只有一个模型
+\texttt{BlogPost}，四个字段对应作业要求：
+\texttt{title}（\texttt{CharField(160)}）、\texttt{text}（\texttt{TextField}）、
+\texttt{date\_added}（\texttt{DateTimeField(auto\_now\_add=True)}，创建时写一次）、
+\texttt{owner}（\texttt{ForeignKey} 到 \texttt{AUTH\_USER\_MODEL}）。已用
+\texttt{makemigrations}/\texttt{migrate} 建表。
+
+\noindent\textbf{两个表单共用一个 \texttt{PostForm}。} \texttt{forms.ModelForm}
+只暴露 \texttt{['title','text']}：新建用 \texttt{PostForm(request.POST)}；
+编辑用 \texttt{PostForm(request.POST, instance=post)}，\texttt{instance}
+保证保存时更新原来那一行而不是新增。
+
+\noindent\textbf{路由。} \texttt{Blog/urls.py} 挂 \texttt{admin/}、Django 自带的
+\texttt{accounts/}（登录/退出）和 \texttt{include('blogs.urls')}；
+\texttt{blogs/urls.py} 设 \texttt{app\_name='blogs'}，定义上面四条路由。
+
+\noindent\textbf{模板与样式。} 六个模板：\texttt{base.html}（刊头导航、登录/
+退出表单、明暗主题切换和整套公共样式）、\texttt{home.html}（作者介绍 +
+\texttt{01/02/03} 编号的文章目录）、\texttt{detail.html}（全文，
+仅 \texttt{user == post.owner} 才显示「编辑这篇文章」）、\texttt{edit\_post.html}
+（新建/编辑共用表单）、\texttt{registration/login.html}、\texttt{403.html}。
+视觉参考了 awwwards 上获奖 Portfolio 站点（Folio N°4.26 的暖纸色/墨黑双主题、
+The Manor 的墨金搭配、Matteo Munno 的编号分页），全部纯 CSS、不依赖外网资源。
+
+\noindent\textbf{测试。} \texttt{blogs/tests.py} 写了 6 个测试覆盖访问规则：
+游客可读首页/详情；游客访问新建与编辑被 302 到登录；登录用户发布后 owner
+是当前用户、作者能改自己的标题；非作者编辑返回 403 且数据库不变；空标题
+返回 200 不落库；首页按时间新→旧排序。命令 \texttt{manage.py test blogs -v 2}
+结果为 \textbf{6/6 通过}，\texttt{manage.py check} 无问题。
+
+\noindent\textbf{我的贡献。} 从零创建 \texttt{Blog} 项目与 \texttt{blogs} 应用，
+编写模型、迁移、表单、四个视图、路由、六个模板、6 项测试与 README；在浏览器
+里用 MINA/Kai 两个账号和游客会话实测了全部四类场景并截图留证。
+
+\section{Results: evidence from the working website}
+
+三组证据都是实际运行截图（\texttt{runserver} 后 Playwright 真实点击，
+演示账号 Mina/pass1234、Kai/pass1234）。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{01_home.jpg}
+    \caption{公开首页（游客、未登录）：作者介绍「司徒瑞龙的散步笔记」+ 按日期
+    排列的文章目录（每篇有编号、标题、日期、作者）。}
+    \label{fig:home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{04_author_edit_saved.jpg}
+    \caption{作者 Mina 登录后看到自己的文章页：底部出现「编辑这篇文章」按钮；
+    下方为保存修改后的标题。}
+    \label{fig:author}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.74\textwidth]{05_kai_edit_403.jpg}
+    \caption{另一个账号 Kai 访问同样文章的编辑地址：被拒绝，显示 403
+    「你没有权限编辑这篇文章——只有文章的作者 Mina 才能修改它」。}
+    \label{fig:403}
+\end{figure}
+
+\noindent\textbf{另附一条流程证据。} 游客直接访问编辑地址不会被放行，而是
+被 \texttt{@login\_required} 跳到登录页（\texttt{?next=/posts/6/edit/}）：
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{03_guest_edit_redirect.jpg}
+    \caption{游客访问 \texttt{/posts/6/edit/} 后跳到 \texttt{/accounts/login/}，
+    URL 里带着 \texttt{next} 参数，登录后可回到原页面。}
+    \label{fig:redirect}
+\end{figure}
+
+\noindent\textbf{四场景对照（与作业第 4 页表格一致）：}
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+身份 & 操作 & 实际结果 \\
+\midrule
+游客 & 打开 \texttt{/}、\texttt{/posts/6/} & 200，全部可见 \\
+游客 & 访问 \texttt{/posts/new/}、\texttt{/posts/6/edit/} & 302 跳登录 \\
+Mina 登录 & 发布新文章 / 改自己文章标题 & 保存成功，仍是同一篇 \\
+Kai 登录 & 访问 Mina 文章的编辑地址 & 403，内容不变 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Discussion}
+
+\textbf{权限做在哪里。} 作业说“编辑视图在处理表单之前先比较登录用户和文章
+作者”。我的实现把比较放在 \texttt{edit\_post} 最前面：先取对象、比
+\texttt{post.owner != request.user}，不等就直接 \texttt{render 403}，
+根本不进入表单校验与保存。这样 GET 和 POST 都被同一道检查挡住，比只在
+POST 处理时检查更稳。另一个细节：\texttt{403} 页面本身不是 Django 的
+\texttt{PermissionDenied} 处理器（settings 里没有对应的 handler），
+而是视图直接返回 \texttt{status=403} 的模板，状态码仍是标准的 403。
+
+\textbf{最容易踩的坑。} ① 新建如果直接 \texttt{form.save()}，\texttt{owner}
+没有值会报错，所以必须 \texttt{commit=False} 手动补作者；② 编辑如果忘了
+\texttt{instance=post}，保存会“新增一篇”而不是改原来那篇；③ 首页排序要写
+\texttt{order\_by('-date\_added')}，否则默认按主键排。
+
+\textbf{可继续改进。} 现在新建/编辑只有标题和正文，可以加分页、标签、
+草稿状态；把 403 行为也纳入自动化测试（已覆盖非作者的 GET/POST 返回 403）。
+测试命令 \texttt{manage.py test blogs -v 2} 6 项全过，\texttt{check} 无告警。
+
+代码、依赖与运行说明在仓库 \texttt{github.com/\allowbreak John-doctor/\allowbreak
+project3}：README 写了 \texttt{runserver} 启动方法与两位演示账号，报告源文件
+在仓库的 \texttt{report/main.tex}（用 Overleaf/XeLaTeX 编译）。
+
+\newpage
+
+% ---------------------------------------------------------- 批阅页
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+\end{document}
