@@ -1,0 +1,19 @@
+{% extends "blogs/base.html" %}
+{% block title %}登录 · 校园漫步{% endblock %}
+{% block content %}
+  <section class="card narrow">
+    <div class="form-head">
+      <div class="article-kicker">Sign In</div>
+      <h1>登录</h1>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <div class="form-actions">
+        <button class="btn" type="submit">登录</button>
+        <a class="btn btn-ghost" href="{% url 'blogs:home' %}">先看看文章</a>
+      </div>
+    </form>
+    <p class="hint" style="margin-top:16px">还没有账号？先在 <a href="{% url 'admin:index' %}">管理后台</a> 创建用户。</p>
+  </section>
+{% endblock %}
